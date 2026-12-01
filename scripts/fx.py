@@ -7,7 +7,8 @@ Usage:
 EFFECTS is a comma list of: fog, rain, lightning, flicker, shake, grain, vignette, glitch, dust,
 door (a door swings open; needs --door), eyes (glowing eyes appear in the open doorway; needs --door)
 --door x1,y1,x2,y2 = the closed door's rectangle in the ORIGINAL image's pixels (1080x1920 for Shorts),
-hinge on the left edge unless --door-hinge right. The door opens between --door-start and --door-end
+hinge on the left edge unless --door-hinge right; --door-hinge split = double/bus doors that fold open to
+both sides (behind them the scene seen through the glass shows, slightly brighter). The door opens between --door-start and --door-end
 (fractions of the clip, default 0.2 and 0.7). Eyes fade in after the door is open.
 More story animations (coordinates always in the ORIGINAL image's pixels):
   eyes     with --eyes x,y,size  (without --door): glowing eyes open in the dark at that spot
@@ -15,6 +16,7 @@ More story animations (coordinates always in the ORIGINAL image's pixels):
   shadow   : a dark shape rushes across the frame (no coordinates)
   blackout : the light flickers and dies at the end of the clip (no coordinates)
   breath   : the picture slowly "breathes" (pulses), unsettling (no coordinates)
+  pov      with --pov x,y        : first-person walk towards that point (head bob, sway, speeding up)
 Example:
     python3 fx.py bus.jpg clip.mp4 6 fog,rain,lightning,grain,vignette
 """
@@ -71,8 +73,10 @@ def main():
     ap.add_argument("--door-hinge", default="left")
     ap.add_argument("--door-start", type=float, default=0.2)
     ap.add_argument("--door-end", type=float, default=0.7)
+    ap.add_argument("--door-behind", default=None, help="image that shows behind the opened door")
     ap.add_argument("--eyes", default=None, help="x,y,size for eyes without a door")
     ap.add_argument("--figure", default=None, help="x,y,h: feet position and height of a silhouette")
+    ap.add_argument("--pov", default=None, help="x,y: first-person walk towards this point")
     a = ap.parse_args()
     global W, H
     W, H = (int(v) for v in a.size.split("x"))
@@ -102,6 +106,13 @@ def main():
         # what is behind the door: near-black with a faint cold glow low down
         gy = np.linspace(0, 1, dh, dtype=np.float32)[:, None, None]
         void = np.zeros((dh, dw, 3), np.float32) + np.float32([18, 14, 12]) + 30 * gy ** 3 * np.float32([1.0, 0.9, 0.8])
+        if a.door_behind:
+            bimg = cv2.imread(a.door_behind)
+            bh0, bw0 = bimg.shape[:2]
+            bs = max(dw / bw0, dh / bh0)
+            bimg = cv2.resize(bimg, (int(bw0 * bs) + 1, int(bh0 * bs) + 1), interpolation=cv2.INTER_AREA)
+            by0 = (bimg.shape[0] - dh) // 2; bx0 = (bimg.shape[1] - dw) // 2
+            void = bimg[by0:by0 + dh, bx0:bx0 + dw].astype(np.float32) * 0.85
     fig = None
     if a.figure and "figure" in fx:
         fx_, fy_, fh_ = (float(v) for v in a.figure.split(","))
@@ -111,6 +122,10 @@ def main():
     if a.eyes and "eyes" in fx and not a.door:
         ex_, ey_, es_ = (float(v) for v in a.eyes.split(","))
         eyes_at = (ex_ * sc - x0, ey_ * sc - y0, es_ * sc / 2)
+    pov_at = None
+    if a.pov and "pov" in fx:
+        px_, py_ = (float(v) for v in a.pov.split(","))
+        pov_at = (px_ * sc - x0, py_ * sc - y0)
     shadow_m = cv2.GaussianBlur(silhouette(th * 0.95), (0, 0), 25) if "shadow" in fx else None
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -135,7 +150,22 @@ def main():
             p = 1.0 if "door" not in fx else min(1, max(0, (t - a.door_start) / max(0.01, a.door_end - a.door_start)))
             p = p * p * (3 - 2 * p)  # ease in/out
             src[Y1:Y2, X1:X2] = void
-            if "door" in fx and p < 0.999:
+            if "door" in fx and a.door_hinge == "split":
+                w_ = X2 - X1; h_ = Y2 - Y1; half = w_ // 2
+                for side in (0, 1):
+                    leaf = dtex[:, :half] if side == 0 else dtex[:, half:]
+                    lw = leaf.shape[1]
+                    vis = lw * (1 - 0.82 * p)          # folded width
+                    dy = h_ * 0.02 * p
+                    if side == 0:
+                        quad = np.float32([[X1, Y1], [X1 + vis, Y1 + dy], [X1 + vis, Y2 - dy], [X1, Y2]])
+                    else:
+                        quad = np.float32([[X2 - vis, Y1 + dy], [X2, Y1], [X2, Y2], [X2 - vis, Y2 - dy]])
+                    M_ = cv2.getPerspectiveTransform(np.float32([[0, 0], [lw, 0], [lw, dh], [0, dh]]), quad)
+                    warped = cv2.warpPerspective(leaf * (1 - 0.35 * p), M_, (src.shape[1], src.shape[0]))
+                    mask = cv2.warpPerspective(np.ones((dh, lw), np.float32), M_, (src.shape[1], src.shape[0]))[..., None]
+                    src = src * (1 - mask) + warped * mask
+            elif "door" in fx and p < 0.999:
                 th_ = np.deg2rad(82 * p)
                 w_ = X2 - X1; h_ = Y2 - Y1
                 far = w_ * np.cos(th_); dy = h_ * 0.09 * np.sin(th_)
@@ -165,7 +195,22 @@ def main():
         cx, cy = tw / 2, th / 2
         if "shake" in fx:
             cx += rng.normal(0, 4); cy += rng.normal(0, 4)
+        roll = 0.0
+        if pov_at is not None:
+            e = t * t * (1.6 - 0.6 * t)                      # starts slow, gets faster
+            z = 1.0 + 1.5 * e
+            cw, ch = W * S / z, H * S / z
+            cx = tw / 2 + (pov_at[0] - tw / 2) * min(1, e * 1.3)
+            cy = th / 2 + (pov_at[1] - th / 2) * min(1, e * 1.3)
+            step = 2 * np.pi * 1.8 * i / FPS                # ~1.8 steps per second
+            cy += abs(np.sin(step / 2)) * -18 / z * S       # head bob
+            cx += np.sin(step / 2) * 10 / z * S              # sway
+            roll = 0.7 * np.sin(step / 2)
+            cx = min(max(cx, cw / 2), tw - cw / 2); cy = min(max(cy, ch / 2), th - ch / 2)
         M = np.float32([[W / cw, 0, -(cx - cw / 2) * W / cw], [0, H / ch, -(cy - ch / 2) * H / ch]])
+        if roll:
+            R = cv2.getRotationMatrix2D((W / 2, H / 2), roll, 1.03)
+            M = (np.vstack([R, [0, 0, 1]]) @ np.vstack([M, [0, 0, 1]]))[:2].astype(np.float32)
         if fig is not None:
             if src is base:
                 src = base.copy()

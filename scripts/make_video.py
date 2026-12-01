@@ -18,7 +18,10 @@ story.json:
      "door": [440, 735, 612, 1175],                      # optional: closed door rectangle (x1,y1,x2,y2) in the
                                                          # image's own 1080x1920 pixels, for fx "door"/"eyes"
      "figure": [600, 1110, 200],                         # optional: feet x,y and height of a silhouette (fx "figure")
-     "eyes": [330, 1300, 70]}                            # optional: x,y,size of glowing eyes (fx "eyes", no door)
+     "eyes": [330, 1300, 70],                            # optional: x,y,size of glowing eyes (fx "eyes", no door)
+     "pov": [540, 950],                                  # optional: first-person walk towards x,y (fx "pov")
+     "door_hinge": "split",                              # optional: "left" (default), "right", "split" (bus/double doors)
+     "door_behind": "../assets/images/empty-bus-handprints.jpg"}  # optional: what shows behind the opened door
   ]
 }
 Paths are relative to the JSON file. Without "narration" the free Google voice (gTTS) reads the story.
@@ -150,6 +153,9 @@ def main(story_path, out_path):
         length = d + (XF if i < len(scenes) - 1 else 0)
         seg = os.path.join(work, f"seg{i}.mp4")
         extra = []
+        if sc.get("pov") and "pov" in fx:
+            extra += ["--pov", ",".join(str(v) for v in sc["pov"])]
+            sfx.append(("steps", starts[i]))
         if sc.get("figure") and "figure" in fx:
             extra += ["--figure", ",".join(str(v) for v in sc["figure"])]
         if sc.get("eyes") and "eyes" in fx and not sc.get("door"):
@@ -158,9 +164,12 @@ def main(story_path, out_path):
         if "shadow" in fx:
             sfx.append(("hit", starts[i] + 0.45 * length))
         if sc.get("door") and ("door" in fx or "eyes" in fx):
-            extra += ["--door", ",".join(str(v) for v in sc["door"]), "--door-start", "0.15", "--door-end", "0.6"]
+            extra += ["--door", ",".join(str(v) for v in sc["door"]), "--door-start", "0.15", "--door-end", "0.6",
+                      "--door-hinge", sc.get("door_hinge", "left")]
+            if sc.get("door_behind"):
+                extra += ["--door-behind", rel(sc["door_behind"])]
             if "door" in fx:
-                sfx.append(("creak", starts[i] + 0.15 * length))
+                sfx.append(("hiss" if sc.get("door_hinge") == "split" else "creak", starts[i] + 0.15 * length))
             if "eyes" in fx:
                 sfx.append(("hit", starts[i] + 0.68 * length))
         run([sys.executable, "-I", os.path.join(HERE, "fx.py"), rel(sc["image"]), seg, f"{length:.3f}", fx,
@@ -168,6 +177,12 @@ def main(story_path, out_path):
         segs.append(seg)
     if sfx:
         creak = os.path.join(work, "creak.wav"); hit = os.path.join(work, "hit.wav")
+        steps = os.path.join(work, "steps.wav"); hiss = os.path.join(work, "hiss.wav")
+        run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anoisesrc=c=white:a=0.5:d=1.6", "-af",
+             "bandpass=f=3500:w=3000,afade=t=in:d=0.05,afade=t=out:st=0.3:d=1.3,volume=1.4", hiss])
+        run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+             "aevalsrc='0.8*(random(0)-0.5)*exp(-28*mod(t,0.55))':d=6:s=44100", "-af",
+             "lowpass=f=320,highpass=f=40,volume=2.2,afade=t=out:st=5:d=1", steps])
         run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
              "aevalsrc='0.35*sin(2*PI*t*(140+70*sin(2*PI*2.3*t)+25*sin(2*PI*11*t)))*(0.5+0.5*sin(2*PI*17*t))"
              "*(0.6+0.4*random(0))':d=3.6:s=44100", "-af",
@@ -176,9 +191,10 @@ def main(story_path, out_path):
              "aevalsrc='0.9*sin(2*PI*45*t)*exp(-2.2*t)+0.3*sin(2*PI*90*t)*exp(-4*t)':d=2.5:s=44100", hit])
         ins, parts = ["-i", mix], []
         for k, (kind, at) in enumerate(sfx):
-            ins += ["-i", creak if kind == "creak" else hit]
+            ins += ["-i", {"creak": creak, "hit": hit, "steps": steps, "hiss": hiss}[kind]]
             ms = int(at * 1000)
-            parts.append(f"[{k+1}]adelay={ms}|{ms},volume={'0.9' if kind == 'creak' else '1.3'},aformat=channel_layouts=stereo[s{k}]")
+            vol = {"creak": "0.9", "hit": "1.3", "steps": "1.0", "hiss": "0.8"}[kind]
+            parts.append(f"[{k+1}]adelay={ms}|{ms},volume={vol},aformat=channel_layouts=stereo[s{k}]")
         mix2 = os.path.join(work, "mix2.wav")
         run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex",
              ";".join(parts) + ";[0]" + "".join(f"[s{k}]" for k in range(len(sfx))) +

@@ -67,6 +67,14 @@ Channel owner: Oliver (speaks German, reports go to him in German).
   - `shadow`: a dark shape rushes across the frame (no coordinates). Good for "something moved".
   - `blackout`: the light flickers and dies at the end of the scene (no coordinates). Good last scene.
   - `breath`: the picture slowly pulses (no coordinates). Subtle unease.
+  - `pov`: FIRST-PERSON walk towards a point (head bob, sway, footsteps). Needs `"pov": [x, y]` = where you walk
+    to (a door, the end of a hallway). Oliver likes POV: use it in most videos, e.g. walk up to a door, the door
+    opens (`door` in the same scene), then the next scene is the room behind it, again with `pov`.
+  - Double/bus/glass doors: `"door_hinge": "split"` (folding doors open to both sides, pneumatic hiss) and
+    `"door_behind": "../assets/images/<room>.jpg"` = what you see behind the opened door (normally the image of
+    the NEXT scene, so walking in feels continuous). Example: assets/images/bus-doors-closed.jpg ->
+    `"door": [192, 120, 893, 1560], "door_hinge": "split", "door_behind": "../assets/images/empty-bus-handprints.jpg",
+    "pov": [545, 900]`, fx `door,pov,rain,fog,grain,vignette`.
   Sound effects (creak, deep hit) are added automatically for door/eyes/shadow.
   Always check frames at the moment of the animation: the effect must be visible and look intentional.
 - `python3 -I scripts/make_video.py stories/YYYY-MM-DD-<slug>.json /tmp/YYYY-MM-DD-<slug>.mp4`
