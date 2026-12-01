@@ -54,19 +54,30 @@ Channel owner: Oliver (speaks German, reports go to him in German).
   (see `scripts/fx.py`): fog, rain, lightning, flicker, shake, grain, vignette, glitch, dust. Always include
   grain,vignette. shake/glitch only for scare moments (usually the last 1–2 scenes). rain/lightning for storms.
   Image paths relative to the JSON (`../assets/images/...`). The scene texts must be exactly the story text.
-- Special animations (use in some videos, when the story fits): `door` (a closed door swings open with a creak)
-  and `eyes` (glowing eyes appear in the dark doorway with a deep hit). For these, generate the image with a
-  closed door seen straight on (e.g. "a closed wooden door at the end of a dark hallway, seen straight on and
-  centered"), look at the full-size image, crop around the door to measure it, and add
-  `"door": [x1, y1, x2, y2]` (the door leaf only, in the image's 1080x1920 pixels) to that scene, plus
-  `door,eyes` in its fx. Example: assets/images/hallway-closed-door.jpg has the door at [440, 735, 612, 1175].
-  Check frames before/after the door opens to make sure the leaf moves and nothing else.
+- Story animations: put 1–2 of these into EVERY video, on the moments where the story needs them
+  (coordinates are in the image's own 1080x1920 pixels; look at the full-size image and crop to measure):
+  - `door` (+ optional `eyes`): a closed door swings open with a creak, eyes glow in the dark doorway.
+    Needs `"door": [x1, y1, x2, y2]` = the closed door leaf. Generate the image with the door seen straight on.
+    Example: assets/images/hallway-closed-door.jpg -> [440, 735, 612, 1175].
+  - `figure`: a dark human silhouette slowly appears. Needs `"figure": [feet_x, feet_y, height]`, standing on
+    the ground in a dark/foggy part of the image, sized for its distance. Can combine with `eyes` on its head.
+    Example: assets/images/forest-road-night.jpg -> [600, 1110, 200].
+  - `eyes`: glowing red eyes open in the dark. Needs `"eyes": [x, y, size]` in a DARK spot (they don't show on
+    bright areas). Example: assets/images/empty-bus-handprints.jpg -> [330, 1300, 70].
+  - `shadow`: a dark shape rushes across the frame (no coordinates). Good for "something moved".
+  - `blackout`: the light flickers and dies at the end of the scene (no coordinates). Good last scene.
+  - `breath`: the picture slowly pulses (no coordinates). Subtle unease.
+  Sound effects (creak, deep hit) are added automatically for door/eyes/shadow.
+  Always check frames at the moment of the animation: the effect must be visible and look intentional.
 - `python3 -I scripts/make_video.py stories/YYYY-MM-DD-<slug>.json /tmp/YYYY-MM-DD-<slug>.mp4`
   (~3–5 min). The script crossfades the scenes and keeps voice and ambience continuous. Must be < 95 MB.
 - Check: grab 5–6 frames with ffmpeg and look at them (captions match the voice, right images), and run
   `ffmpeg -i FILE -af silencedetect=n=-45dB:d=0.3 -f null -` : silence only at the very start/end.
   Duration 30–59 s.
 - In the committed JSON set "narration" and "words" to null (audio is not stored in git).
+- Thumbnail: `python3 -I scripts/make_thumbnail.py <scariest scene image> "<Title>" /tmp/YYYY-MM-DD-<slug>-thumb.jpg
+  --format short --accent "<short creepy line from the story, max ~6 words>"`. Look at it: title readable,
+  face/scary detail visible. Put it into the `upload` branch together with the video (step 5).
 
 ## 5. Push
 - Commit the story JSON and any new images on branch `videos` (git user `vogelgoty-afk`,
@@ -76,7 +87,7 @@ Channel owner: Oliver (speaks German, reports go to him in German).
   ```
   rm -rf /tmp/up && mkdir /tmp/up && cd /tmp/up && git init -q -b upload
   git remote add origin https://github.com/vogelgoty-afk/scary-videos
-  cp /tmp/YYYY-MM-DD-<slug>.mp4 . && git add . && git -c user.name=vogelgoty-afk \
+  cp /tmp/YYYY-MM-DD-<slug>.mp4 /tmp/YYYY-MM-DD-<slug>-thumb.jpg . && git add . && git -c user.name=vogelgoty-afk \
     -c user.email=vogelgoty-afk@users.noreply.github.com commit -q -m "Video YYYY-MM-DD"
   git push --force origin upload
   ```
@@ -97,6 +108,10 @@ Channel owner: Oliver (speaks German, reports go to him in German).
   - (no `publish_at`: Zapier only allows it for YouTube Partner accounts. The task therefore runs in the
     evening, so the video goes live around 23:00 Zurich.)
 - The result has `id` and `play_url`; the Shorts link is `https://www.youtube.com/shorts/<id>`.
+- Then set the thumbnail: Zapier `upload_video_thumbnail` (tool_name `youtube_update_video_thumbnail`),
+  params `video_id` = the new id, `thumbnail` =
+  `https://raw.githubusercontent.com/vogelgoty-afk/scary-videos/upload/YYYY-MM-DD-<slug>-thumb.jpg`.
+  If it fails, mention it in the report (the video stays online anyway).
 - Never upload the same video twice. If the upload errors, retry at most twice; if unsure whether a try went
   through, check with Zapier YouTube `find_video` (channel `UCRg7ZyJALEbkuKwyfbC7_GA`) before retrying.
 - Fallback if Zapier is unavailable: Windsor.ai `execute_action` connector `youtube`, account `139539`,

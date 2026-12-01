@@ -9,6 +9,12 @@ door (a door swings open; needs --door), eyes (glowing eyes appear in the open d
 --door x1,y1,x2,y2 = the closed door's rectangle in the ORIGINAL image's pixels (1080x1920 for Shorts),
 hinge on the left edge unless --door-hinge right. The door opens between --door-start and --door-end
 (fractions of the clip, default 0.2 and 0.7). Eyes fade in after the door is open.
+More story animations (coordinates always in the ORIGINAL image's pixels):
+  eyes     with --eyes x,y,size  (without --door): glowing eyes open in the dark at that spot
+  figure   with --figure x,y,h   : a dark human silhouette slowly appears, feet at (x,y), h pixels tall
+  shadow   : a dark shape rushes across the frame (no coordinates)
+  blackout : the light flickers and dies at the end of the clip (no coordinates)
+  breath   : the picture slowly "breathes" (pulses), unsettling (no coordinates)
 Example:
     python3 fx.py bus.jpg clip.mp4 6 fog,rain,lightning,grain,vignette
 """
@@ -32,6 +38,29 @@ def fog_texture(rng, w, h):
     return np.clip(tex * grad, 0, 1)
 
 
+def silhouette(h_px):
+    """Soft human silhouette mask (float 0..1), height h_px, feet at bottom centre."""
+    h = max(40, int(h_px)); w = int(h * 0.42)
+    m = np.zeros((h, w), np.float32)
+    P = lambda x, y: [int(x * w), int(y * h)]
+    cv2.ellipse(m, (int(0.5 * w), int(0.075 * h)), (int(0.058 * h), int(0.068 * h)), 0, 0, 360, 1, -1, cv2.LINE_AA)
+    body = np.array([P(.45, .13), P(.55, .13), P(.57, .16), P(.78, .20), P(.84, .28), P(.88, .52), P(.81, .53),
+                     P(.75, .32), P(.71, .55), P(.68, .99), P(.555, .99), P(.5, .63), P(.445, .99), P(.32, .99),
+                     P(.29, .55), P(.25, .32), P(.19, .53), P(.12, .52), P(.16, .28), P(.22, .20), P(.43, .16)],
+                    np.int32)
+    cv2.fillPoly(m, [body], 1, cv2.LINE_AA)
+    return cv2.GaussianBlur(m, (0, 0), max(1.2, h / 160))
+
+
+def draw_eyes(src, cx, cy, gap, e):
+    glow = np.zeros(src.shape[:2], np.float32)
+    for ex in (cx - gap, cx + gap):
+        cv2.ellipse(glow, (int(ex), int(cy)), (max(3, int(gap * 0.32)), max(2, int(gap * 0.12))),
+                    0, 0, 360, 1.0, -1, cv2.LINE_AA)
+    glow = cv2.GaussianBlur(glow, (0, 0), 2) + 0.7 * cv2.GaussianBlur(glow, (0, 0), max(4, gap * 0.5))
+    return src + e * glow[..., None] * np.float32([60, 70, 255])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("image"); ap.add_argument("out"); ap.add_argument("seconds", type=float)
@@ -42,6 +71,8 @@ def main():
     ap.add_argument("--door-hinge", default="left")
     ap.add_argument("--door-start", type=float, default=0.2)
     ap.add_argument("--door-end", type=float, default=0.7)
+    ap.add_argument("--eyes", default=None, help="x,y,size for eyes without a door")
+    ap.add_argument("--figure", default=None, help="x,y,h: feet position and height of a silhouette")
     a = ap.parse_args()
     global W, H
     W, H = (int(v) for v in a.size.split("x"))
@@ -71,6 +102,17 @@ def main():
         # what is behind the door: near-black with a faint cold glow low down
         gy = np.linspace(0, 1, dh, dtype=np.float32)[:, None, None]
         void = np.zeros((dh, dw, 3), np.float32) + np.float32([18, 14, 12]) + 30 * gy ** 3 * np.float32([1.0, 0.9, 0.8])
+    fig = None
+    if a.figure and "figure" in fx:
+        fx_, fy_, fh_ = (float(v) for v in a.figure.split(","))
+        fm = silhouette(fh_ * sc)
+        fig = (fm, int(fx_ * sc - x0 - fm.shape[1] / 2), int(fy_ * sc - y0 - fm.shape[0]))
+    eyes_at = None
+    if a.eyes and "eyes" in fx and not a.door:
+        ex_, ey_, es_ = (float(v) for v in a.eyes.split(","))
+        eyes_at = (ex_ * sc - x0, ey_ * sc - y0, es_ * sc / 2)
+    shadow_m = cv2.GaussianBlur(silhouette(th * 0.95), (0, 0), 25) if "shadow" in fx else None
+
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     vig = 1 - 0.75 * (((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 1.6)) ** 2)
     vig = np.clip(vig, 0.25, 1)[..., None]
@@ -124,7 +166,42 @@ def main():
         if "shake" in fx:
             cx += rng.normal(0, 4); cy += rng.normal(0, 4)
         M = np.float32([[W / cw, 0, -(cx - cw / 2) * W / cw], [0, H / ch, -(cy - ch / 2) * H / ch]])
+        if fig is not None:
+            if src is base:
+                src = base.copy()
+            fm, fx0, fy0 = fig
+            e = min(1, max(0, (t - 0.25) / 0.45)) * (0.92 + 0.08 * np.sin(i * 0.4))
+            hh, ww = fm.shape
+            ys, xs = max(0, fy0), max(0, fx0)
+            ye, xe = min(src.shape[0], fy0 + hh), min(src.shape[1], fx0 + ww)
+            if ye > ys and xe > xs:
+                mm = fm[ys - fy0:ye - fy0, xs - fx0:xe - fx0][..., None] * e * 0.93
+                src[ys:ye, xs:xe] = src[ys:ye, xs:xe] * (1 - mm) + 6 * mm
+        if eyes_at is not None:
+            if src is base:
+                src = base.copy()
+            e = min(1, max(0, (t - 0.55) / 0.15))
+            if e > 0:
+                src = draw_eyes(src, eyes_at[0], eyes_at[1], eyes_at[2], e)
+        if shadow_m is not None and 0.42 < t < 0.6:
+            if src is base:
+                src = base.copy()
+            k = (t - 0.42) / 0.18
+            hh, ww = shadow_m.shape
+            sx = int(-ww + k * (tw + ww)); sy = th - hh
+            xs, xe = max(0, sx), min(tw, sx + ww)
+            if xe > xs:
+                mm = shadow_m[:, xs - sx:xe - sx][..., None] * 0.95
+                src[sy:sy + hh, xs:xe] = src[sy:sy + hh, xs:xe] * (1 - mm)
         f = cv2.warpAffine(src, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        if "breath" in fx:
+            bz = 1 + 0.012 * np.sin(i / FPS * 2 * np.pi * 0.35)
+            f = cv2.warpAffine(f, np.float32([[bz, 0, (1 - bz) * W / 2], [0, bz, (1 - bz) * H / 2]]), (W, H),
+                               borderMode=cv2.BORDER_REFLECT)
+        if "blackout" in fx and t > 0.7:
+            k = (t - 0.7) / 0.3
+            lvl = 0.0 if k > 0.8 else (1 - k) * (0.3 if rng.random() < 0.4 else 1.0)
+            f = f * lvl
 
         if fogtex is not None:
             off = int(i * 2.2) % W

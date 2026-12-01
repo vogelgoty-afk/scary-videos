@@ -15,8 +15,10 @@ story.json:
   "scenes": [
     {"text": "One or two spoken sentences.", "image": "path/to/image.jpg",
      "fx": "fog,rain,lightning,grain,vignette",          # optional, see fx.py
-     "door": [440, 735, 612, 1175]}                      # optional: closed door rectangle (x1,y1,x2,y2) in the
+     "door": [440, 735, 612, 1175],                      # optional: closed door rectangle (x1,y1,x2,y2) in the
                                                          # image's own 1080x1920 pixels, for fx "door"/"eyes"
+     "figure": [600, 1110, 200],                         # optional: feet x,y and height of a silhouette (fx "figure")
+     "eyes": [330, 1300, 70]}                            # optional: x,y,size of glowing eyes (fx "eyes", no door)
   ]
 }
 Paths are relative to the JSON file. Without "narration" the free Google voice (gTTS) reads the story.
@@ -148,8 +150,15 @@ def main(story_path, out_path):
         length = d + (XF if i < len(scenes) - 1 else 0)
         seg = os.path.join(work, f"seg{i}.mp4")
         extra = []
+        if sc.get("figure") and "figure" in fx:
+            extra += ["--figure", ",".join(str(v) for v in sc["figure"])]
+        if sc.get("eyes") and "eyes" in fx and not sc.get("door"):
+            extra += ["--eyes", ",".join(str(v) for v in sc["eyes"])]
+            sfx.append(("hit", starts[i] + 0.6 * length))
+        if "shadow" in fx:
+            sfx.append(("hit", starts[i] + 0.45 * length))
         if sc.get("door") and ("door" in fx or "eyes" in fx):
-            extra = ["--door", ",".join(str(v) for v in sc["door"]), "--door-start", "0.15", "--door-end", "0.6"]
+            extra += ["--door", ",".join(str(v) for v in sc["door"]), "--door-start", "0.15", "--door-end", "0.6"]
             if "door" in fx:
                 sfx.append(("creak", starts[i] + 0.15 * length))
             if "eyes" in fx:
