@@ -1,11 +1,69 @@
 {
-  "title": "The Last Bus",
-  "lang": "en",
-  "scenes": [
-    {"text": "I missed the last bus home, so I walked. The forest road was silent. Too silent.", "image": "../assets/images/forest-road-night.jpg"},
-    {"text": "Then headlights appeared behind me. A bus. Empty. The doors hissed open, and I got on.", "image": "../assets/images/bus-in-fog.jpg"},
-    {"text": "Every seat was empty. But the windows were covered in handprints. From the inside.", "image": "../assets/images/empty-bus-handprints.jpg"},
-    {"text": "The driver didn't turn around. He just watched me in the mirror and whispered: This bus stopped running ten years ago.", "image": "../assets/images/driver-mirror-eyes.jpg"},
-    {"text": "I looked at the window. The handprints were fresh. And one of them was mine.", "image": "../assets/images/empty-bus-handprints.jpg"}
-  ]
+ "title": "The Last Bus",
+ "lang": "en",
+ "format": "short",
+ "narration": null,
+ "words": null,
+ "scenes": [
+  {
+   "text": "I missed the last bus home, so I walked. The forest road was silent. Too silent.",
+   "image": "../assets/images/forest-road-night.jpg",
+   "fx": "figure,fog,dust,flicker,grain,vignette",
+   "figure": [
+    600,
+    1110,
+    200
+   ]
+  },
+  {
+   "text": "Then headlights appeared behind me. A bus. Empty.",
+   "image": "../assets/images/bus-in-fog.jpg",
+   "fx": "pov,rain,lightning,fog,grain,vignette",
+   "pov": [
+    540,
+    980
+   ]
+  },
+  {
+   "text": "The doors hissed open, and I got on.",
+   "image": "../assets/images/bus-doors-closed.jpg",
+   "fx": "door,pov,rain,fog,grain,vignette",
+   "door": [
+    192,
+    120,
+    893,
+    1560
+   ],
+   "door_hinge": "split",
+   "door_behind": "../assets/images/empty-bus-handprints.jpg",
+   "pov": [
+    545,
+    900
+   ]
+  },
+  {
+   "text": "Every seat was empty. But the windows were covered in handprints. From the inside.",
+   "image": "../assets/images/empty-bus-handprints.jpg",
+   "fx": "pov,flicker,dust,grain,vignette",
+   "pov": [
+    540,
+    1000
+   ]
+  },
+  {
+   "text": "The driver didn't turn around. He just watched me in the mirror and whispered: This bus stopped running ten years ago.",
+   "image": "../assets/images/driver-mirror-eyes.jpg",
+   "fx": "breath,flicker,glitch,grain,vignette"
+  },
+  {
+   "text": "I looked at the window. The handprints were fresh. And one of them was mine.",
+   "image": "../assets/images/empty-bus-handprints.jpg",
+   "fx": "shadow,eyes,flicker,shake,grain,vignette,blackout",
+   "eyes": [
+    330,
+    1300,
+    70
+   ]
+  }
+ ]
 }
