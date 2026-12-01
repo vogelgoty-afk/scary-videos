@@ -1,7 +1,7 @@
 # Daily scary-story Short: runbook
 
 Every day: write one new English scary story, make a ~45 s vertical video, push it to this
-repo (branch `videos`), and schedule it on YouTube for 23:00 Europe/Zurich via Windsor.ai.
+repo (branch `videos`), and publish it on YouTube around 23:00 Europe/Zurich via Zapier.
 
 Channel owner: Oliver (speaks German, reports go to him in German).
 
@@ -57,18 +57,23 @@ Channel owner: Oliver (speaks German, reports go to him in German).
 - Check the public link returns 200:
   `https://raw.githubusercontent.com/vogelgoty-afk/scary-videos/upload/YYYY-MM-DD-<slug>.mp4`
 
-## 6. Upload (Windsor.ai for Social Media)
-- `execute_action` connector `youtube`, account `139539`, action `upload_video`, params:
-  - `video_url`: the raw link above
+## 6. Upload (Zapier → YouTube)
+- Zapier app `YouTubeV4CLIAPI`, action `upload_video` (tool_name `youtube_upload_video`),
+  run with `execute_zapier_write_action`. Params:
+  - `video`: the raw link above
   - `title`: "<Title> | Scary Story #shorts"
   - `description`: one-line teaser + "A new short scary story every day. Subscribe if you dare." + hashtags
     `#scarystories #horror #shorts #creepy #horrorstory`
   - `tags`: scary stories, horror, shorts, creepy, horror story, scary story
-  - `category_id` "24", `made_for_kids` false
-  - `privacy_status` "private" and `publish_at` = today 23:00 Zurich time with offset
-    (+01:00 from late Oct to late Mar, +02:00 in summer), e.g. `2026-12-02T23:00:00+01:00`
-- If YouTube is "rate-limited": wait ~70 s and retry, at most 3 tries in total. Never upload the same video twice:
-  if unsure whether an earlier try went through, stop and report.
+  - `privacy_status` "public", `category_id` "24", `made_for_kids` "false",
+    `default_language` "en", `default_audio_language` "en"
+  - (no `publish_at`: Zapier only allows it for YouTube Partner accounts. The task therefore runs in the
+    evening, so the video goes live around 23:00 Zurich.)
+- The result has `id` and `play_url`; the Shorts link is `https://www.youtube.com/shorts/<id>`.
+- Never upload the same video twice. If the upload errors, retry at most twice; if unsure whether a try went
+  through, check with Zapier YouTube `find_video` (channel `UCRg7ZyJALEbkuKwyfbC7_GA`) before retrying.
+- Fallback if Zapier is unavailable: Windsor.ai `execute_action` connector `youtube`, account `139539`,
+  action `upload_video` (`video_url`, `privacy_status` "public"); it was often "rate-limited" in the past.
 
 ## 7. Log + report
 - Append a line to `LOG.md`: date, title, video file, YouTube URL (or "upload failed: reason"). Commit + push.
