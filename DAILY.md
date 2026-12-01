@@ -37,14 +37,25 @@ Channel owner: Oliver (speaks German, reports go to him in German).
 
 ## 4. Build
 - Write `stories/YYYY-MM-DD-<slug>.json` (format: see `scripts/make_video.py` docstring; image paths relative to the JSON).
-- `python3 -I scripts/make_video.py stories/YYYY-MM-DD-<slug>.json videos/YYYY-MM-DD-<slug>.mp4`
+- `python3 -I scripts/make_video.py stories/YYYY-MM-DD-<slug>.json /tmp/YYYY-MM-DD-<slug>.mp4`
+  (the mp4 is NOT committed to the `videos` branch)
 - Check: grab 4–5 frames with ffmpeg and look at them (captions readable, right images). Duration 30–59 s.
 
 ## 5. Push
-- Commit on branch `videos` (git user `vogelgoty-afk`, email `vogelgoty-afk@users.noreply.github.com`),
-  push with `git -c push.negotiate=true push origin videos`.
+- Commit the story JSON and any new images on branch `videos` (git user `vogelgoty-afk`,
+  email `vogelgoty-afk@users.noreply.github.com`), push with `git -c push.negotiate=true push origin videos`.
+- Video goes to the branch `upload`, which always holds ONLY the newest video (this is the automatic cleanup,
+  so the repo never grows). Build a fresh one-commit branch and force-push it:
+  ```
+  rm -rf /tmp/up && mkdir /tmp/up && cd /tmp/up && git init -q -b upload
+  git remote add origin https://github.com/vogelgoty-afk/scary-videos
+  cp /tmp/YYYY-MM-DD-<slug>.mp4 . && git add . && git -c user.name=vogelgoty-afk \
+    -c user.email=vogelgoty-afk@users.noreply.github.com commit -q -m "Video YYYY-MM-DD"
+  git push --force origin upload
+  ```
+  Only force-push `upload`, never `videos` or `main`.
 - Check the public link returns 200:
-  `https://raw.githubusercontent.com/vogelgoty-afk/scary-videos/videos/videos/YYYY-MM-DD-<slug>.mp4`
+  `https://raw.githubusercontent.com/vogelgoty-afk/scary-videos/upload/YYYY-MM-DD-<slug>.mp4`
 
 ## 6. Upload (Windsor.ai for Social Media)
 - `execute_action` connector `youtube`, account `139539`, action `upload_video`, params:
@@ -64,5 +75,5 @@ Channel owner: Oliver (speaks German, reports go to him in German).
 - Send Oliver a short German message (SendUserMessage): title, YouTube link, publish time, anything that went wrong.
 
 ## Notes
-- Each video is ~8 MB. GitHub repos should stay under ~1 GB, so after ~100 videos old mp4s should be cleaned up
-  (tell Oliver before deleting anything).
+- Cleanup is automatic: `upload` is replaced every day, older videos live on YouTube only.
+- Never delete stories, images or anything on `videos`/`main` without asking Oliver.
