@@ -37,24 +37,29 @@ Channel owner: Oliver (speaks German, reports go to him in German).
   Mention this in the report.
 
 ## 4. Voice + build
-- Narration with Speko (connector Speko), one call per scene, `audio_synthesize` with body:
-  `{"text": "<scene text>", "intent": {"language": "en-US", "optimizeFor": "accuracy"},
-    "voice": "r1qCAOjn2dkP8FqRpaDh", "model": "eleven_flash_v2",
-    "constraints": {"allowedProviders": {"tts": ["elevenlabs"]}}}`
-  (voice = "Kaan Deniz", deep and calm, chosen by Oliver as "Stimme B").
-  The tool saves each WAV under /tmp/claude-tool-results/...; copy them to /tmp/audio/s0.wav, s1.wav, ...
-  Render each scene once and keep the file (re-rendering changes the voice slightly and costs credit).
-- Check the Speko balance with `credits_balance_get` first. If it is below $0.50, or Speko fails, use the
-  free fallback: leave out "audio" in the JSON and set "voice_fx": "heavy" (gTTS). Tell Oliver in the report.
-- Write `stories/YYYY-MM-DD-<slug>.json` with `"format": "short"`, `"voice_fx": "light"`, and per scene
-  `"audio": "/tmp/audio/sN.wav"` and `"fx"` = effects that fit the scene (see `scripts/fx.py`):
-  fog, rain, lightning, flicker, shake, grain, vignette, glitch, dust. Always include grain,vignette.
-  Use shake/glitch only for the scare moments (usually the last 1–2 scenes). Rain/lightning for storms/outside.
-  Image paths: relative to the JSON (`../assets/images/...`).
+- Check the Speko balance with `credits_balance_get`. If it is below $0.50, or Speko fails, use the free
+  fallback: leave "narration"/"words" out of the JSON (gTTS reads it). Tell Oliver in the report.
+- Narration: ONE Speko `audio_synthesize` call for the WHOLE story (all scenes joined, so it flows naturally),
+  body:
+  `{"text": "<full story>", "intent": {"language": "en-US", "optimizeFor": "accuracy"},
+    "voice": "r1qCAOjn2dkP8FqRpaDh", "model": "eleven_v4",
+    "constraints": {"allowedProviders": {"tts": ["elevenlabs:eleven_v4"]}}}`
+  (Oliver's choice "neue Stimme B": voice "Kaan Deniz" + model eleven_v4. Use "..." in the text for dramatic
+  pauses.) The tool saves the WAV under /tmp/claude-tool-results/...; copy it to /tmp/narration.wav.
+  Render once and keep it (re-rendering changes the delivery and costs credit).
+- Word timings: Speko `audio_transcribe` with the download link from that result, `language` "en",
+  `word_timestamps` true. Save the words as /tmp/words.json in the form `[["word", start_ms, end_ms], ...]`.
+- Write `stories/YYYY-MM-DD-<slug>.json` with `"format": "short"`, `"narration": "/tmp/narration.wav"`,
+  `"words": "/tmp/words.json"` and per scene `"text"`, `"image"` and `"fx"` = effects that fit the scene
+  (see `scripts/fx.py`): fog, rain, lightning, flicker, shake, grain, vignette, glitch, dust. Always include
+  grain,vignette. shake/glitch only for scare moments (usually the last 1–2 scenes). rain/lightning for storms.
+  Image paths relative to the JSON (`../assets/images/...`). The scene texts must be exactly the story text.
 - `python3 -I scripts/make_video.py stories/YYYY-MM-DD-<slug>.json /tmp/YYYY-MM-DD-<slug>.mp4`
-  (takes ~5 min; the mp4 is NOT committed to the `videos` branch). Must be < 95 MB.
-- Check: grab 4–5 frames with ffmpeg and look at them (captions readable, right images). Duration 30–59 s.
-- In the committed JSON replace the /tmp audio paths with `"audio": null` (audio is not stored in git).
+  (~3–5 min). The script crossfades the scenes and keeps voice and ambience continuous. Must be < 95 MB.
+- Check: grab 5–6 frames with ffmpeg and look at them (captions match the voice, right images), and run
+  `ffmpeg -i FILE -af silencedetect=n=-45dB:d=0.3 -f null -` : silence only at the very start/end.
+  Duration 30–59 s.
+- In the committed JSON set "narration" and "words" to null (audio is not stored in git).
 
 ## 5. Push
 - Commit the story JSON and any new images on branch `videos` (git user `vogelgoty-afk`,
