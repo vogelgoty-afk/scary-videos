@@ -68,7 +68,8 @@ def main():
     ap.add_argument("image"); ap.add_argument("out"); ap.add_argument("seconds", type=float)
     ap.add_argument("effects"); ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--zoom", default="in")
-    ap.add_argument("--size", default="1080x1920", help="WxH, e.g. 1920x1080 for long videos")
+    ap.add_argument("--size", default="1080x1920", help="WxH, e.g. 1280x720 for long videos")
+    ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--door", default=None, help="x1,y1,x2,y2 of the closed door in the original image")
     ap.add_argument("--door-hinge", default="left")
     ap.add_argument("--door-start", type=float, default=0.2)
@@ -78,8 +79,9 @@ def main():
     ap.add_argument("--figure", default=None, help="x,y,h: feet position and height of a silhouette")
     ap.add_argument("--pov", default=None, help="x,y: first-person walk towards this point")
     a = ap.parse_args()
-    global W, H
+    global W, H, FPS
     W, H = (int(v) for v in a.size.split("x"))
+    FPS = a.fps
     fx = set(e.strip() for e in a.effects.split(",") if e.strip())
     rng = np.random.default_rng(a.seed)
     n = int(a.seconds * FPS)

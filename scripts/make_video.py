@@ -8,10 +8,12 @@ story.json:
 {
   "title": "THE LAST BUS",
   "lang": "en",
-  "format": "short",                  # "short" = 1080x1920 (Shorts), "long" = 1920x1080 (normal video)
+  "format": "short",                  # "short" = 1080x1920 (Shorts), "long" = 1280x720 @24fps (normal video)
   "narration": "/tmp/narration.wav",  # ONE audio file with the whole story (Speko/ElevenLabs). Optional.
+                                      # For long videos a LIST of parts in order: ["/tmp/n1.wav", "/tmp/n2.wav"]
   "words": "/tmp/words.json",         # word timings of that file: [[word, start_ms, end_ms], ...] (Speko
                                       # audio_transcribe with word_timestamps). Optional but recommended.
+                                      # With several parts: a list of word files, one per part, same order.
   "scenes": [
     {"text": "One or two spoken sentences.", "image": "path/to/image.jpg",
      "fx": "fog,rain,lightning,grain,vignette",          # optional, see fx.py
@@ -99,17 +101,42 @@ def main(story_path, out_path):
     scenes = story["scenes"]
     lang = story.get("lang", "en")
     fmt = story.get("format", "short")
-    W, H = (1080, 1920) if fmt == "short" else (1920, 1080)
+    W, H = (1080, 1920) if fmt == "short" else (1280, 720)
+    fps = 30 if fmt == "short" else 24
     work = tempfile.mkdtemp(prefix="scary_")
     lead = 0.4  # silence before the first word
 
     # 1) one continuous narration track
     voice = os.path.join(work, "voice.wav")
     if story.get("narration"):
-        run(["ffmpeg", "-y", "-v", "error", "-i", rel(story["narration"]), "-af",
+        parts = story["narration"] if isinstance(story["narration"], list) else [story["narration"]]
+        wparts = story.get("words") or []
+        wparts = wparts if isinstance(wparts, list) and wparts and isinstance(wparts[0], str) else (
+            [story["words"]] if story.get("words") else [])
+        joined = os.path.join(work, "joined.wav")
+        if len(parts) == 1:
+            run(["ffmpeg", "-y", "-v", "error", "-i", rel(parts[0]), "-ar", "44100", "-ac", "1", joined])
+        else:
+            pause = os.path.join(work, "pause.wav")
+            run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.35", pause])
+            lst = os.path.join(work, "nlist.txt")
+            with open(lst, "w") as f:
+                for k, pth in enumerate(parts):
+                    norm_p = os.path.join(work, f"np{k}.wav")
+                    run(["ffmpeg", "-y", "-v", "error", "-i", rel(pth), "-ar", "44100", "-ac", "1", norm_p])
+                    f.write(f"file '{norm_p}'\n" + (f"file '{pause}'\n" if k < len(parts) - 1 else ""))
+            run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "pcm_s16le", joined])
+        run(["ffmpeg", "-y", "-v", "error", "-i", joined, "-af",
              f"adelay={int(lead*1000)}|{int(lead*1000)},aecho=0.8:0.4:40:0.08,volume=1.3",
              "-ar", "44100", "-ac", "2", voice])
-        tr = json.load(open(rel(story["words"]))) if story.get("words") else None
+        tr = None
+        if wparts:
+            tr, off = [], 0.0
+            for k, wp in enumerate(wparts):
+                for w in json.load(open(rel(wp))):
+                    tr.append([w[0], w[1] + off * 1000, w[2] + off * 1000])
+                if k < len(parts) - 1:
+                    off += dur(rel(parts[k])) + 0.35
     else:
         from gtts import gTTS
         mp3 = os.path.join(work, "g.mp3")
@@ -173,7 +200,8 @@ def main(story_path, out_path):
             if "eyes" in fx:
                 sfx.append(("hit", starts[i] + 0.68 * length))
         run([sys.executable, "-I", os.path.join(HERE, "fx.py"), rel(sc["image"]), seg, f"{length:.3f}", fx,
-             "--seed", str(i + 1), "--zoom", "in" if i % 2 == 0 else "out", "--size", f"{W}x{H}", *extra])
+             "--seed", str(i + 1), "--zoom", "in" if i % 2 == 0 else "out", "--size", f"{W}x{H}",
+             "--fps", str(fps), *extra])
         segs.append(seg)
     if sfx:
         creak = os.path.join(work, "creak.wav"); hit = os.path.join(work, "hit.wav")
@@ -214,8 +242,8 @@ def main(story_path, out_path):
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-maxrate", "12000k", "-bufsize", "24000k", slides])
 
     # 4) captions: up to 3 words at a time, timed to the real words
-    cap_size, title_size, title_margin = (82, 92, 260) if fmt == "short" else (64, 80, 90)
-    cap_align, cap_margin = (5, 0) if fmt == "short" else (2, 110)
+    cap_size, title_size, title_margin = (82, 92, 260) if fmt == "short" else (46, 64, 60)
+    cap_align, cap_margin = (5, 0) if fmt == "short" else (2, 60)
     ass = ["[Script Info]", f"PlayResX: {W}", f"PlayResY: {H}", "", "[V4+ Styles]",
            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
            "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
@@ -241,7 +269,7 @@ def main(story_path, out_path):
 
     # 5) final render (bitrate capped: Shorts < ~30 MB, long videos < 95 MB for GitHub)
     vq = (["-crf", "23", "-maxrate", "4000k", "-bufsize", "8000k"] if fmt == "short"
-          else ["-crf", "26", "-maxrate", "1500k", "-bufsize", "3000k"])
+          else ["-crf", "26", "-maxrate", "1200k", "-bufsize", "2400k"])
     run(["ffmpeg", "-y", "-v", "error", "-i", slides, "-i", mix, "-vf", f"subtitles={cap}:fontsdir={FONT_DIR}",
          "-c:v", "libx264", "-preset", "veryfast", *vq, "-c:a", "aac", "-b:a", "160k", "-shortest",
          "-movflags", "+faststart", out_path])
