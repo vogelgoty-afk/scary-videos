@@ -54,6 +54,13 @@ Channel owner: Oliver (speaks German, reports go to him in German).
   (see `scripts/fx.py`): fog, rain, lightning, flicker, shake, grain, vignette, glitch, dust. Always include
   grain,vignette. shake/glitch only for scare moments (usually the last 1–2 scenes). rain/lightning for storms.
   Image paths relative to the JSON (`../assets/images/...`). The scene texts must be exactly the story text.
+- Special animations (use in some videos, when the story fits): `door` (a closed door swings open with a creak)
+  and `eyes` (glowing eyes appear in the dark doorway with a deep hit). For these, generate the image with a
+  closed door seen straight on (e.g. "a closed wooden door at the end of a dark hallway, seen straight on and
+  centered"), look at the full-size image, crop around the door to measure it, and add
+  `"door": [x1, y1, x2, y2]` (the door leaf only, in the image's 1080x1920 pixels) to that scene, plus
+  `door,eyes` in its fx. Example: assets/images/hallway-closed-door.jpg has the door at [440, 735, 612, 1175].
+  Check frames before/after the door opens to make sure the leaf moves and nothing else.
 - `python3 -I scripts/make_video.py stories/YYYY-MM-DD-<slug>.json /tmp/YYYY-MM-DD-<slug>.mp4`
   (~3–5 min). The script crossfades the scenes and keeps voice and ambience continuous. Must be < 95 MB.
 - Check: grab 5–6 frames with ffmpeg and look at them (captions match the voice, right images), and run
