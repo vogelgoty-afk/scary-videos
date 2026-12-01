@@ -14,7 +14,7 @@ Channel owner: Oliver (speaks German, reports go to him in German).
 ## 1. Setup
 - Attach the repo with push access: `add_repo` owner `vogelgoty-afk`, repo `scary-videos`, access `push`.
 - Clone the `videos` branch: `git clone --depth 1 -b videos https://github.com/vogelgoty-afk/scary-videos /home/claude/scary-videos`
-- `pip install gTTS --break-system-packages -q`
+- `pip install gTTS opencv-python-headless --break-system-packages -q` (numpy/cv2 are needed for the animations)
 - Fonts: Poppins must be installed (`fc-list | grep Poppins`). If missing, edit the ASS style font in `scripts/make_video.py` to an installed bold font (e.g. DejaVu Sans).
 
 ## 2. Story
@@ -35,11 +35,25 @@ Channel owner: Oliver (speaks German, reports go to him in German).
 - If Canva's quota is exhausted: reuse fitting images from `assets/images/` (choose ones not used yesterday).
   Mention this in the report.
 
-## 4. Build
-- Write `stories/YYYY-MM-DD-<slug>.json` (format: see `scripts/make_video.py` docstring; image paths relative to the JSON).
+## 4. Voice + build
+- Narration with Speko (connector Speko), one call per scene, `audio_synthesize` with body:
+  `{"text": "<scene text>", "intent": {"language": "en-US", "optimizeFor": "accuracy"},
+    "voice": "r1qCAOjn2dkP8FqRpaDh", "model": "eleven_flash_v2",
+    "constraints": {"allowedProviders": {"tts": ["elevenlabs"]}}}`
+  (voice = "Kaan Deniz", deep and calm, chosen by Oliver as "Stimme B").
+  The tool saves each WAV under /tmp/claude-tool-results/...; copy them to /tmp/audio/s0.wav, s1.wav, ...
+  Render each scene once and keep the file (re-rendering changes the voice slightly and costs credit).
+- Check the Speko balance with `credits_balance_get` first. If it is below $0.50, or Speko fails, use the
+  free fallback: leave out "audio" in the JSON and set "voice_fx": "heavy" (gTTS). Tell Oliver in the report.
+- Write `stories/YYYY-MM-DD-<slug>.json` with `"format": "short"`, `"voice_fx": "light"`, and per scene
+  `"audio": "/tmp/audio/sN.wav"` and `"fx"` = effects that fit the scene (see `scripts/fx.py`):
+  fog, rain, lightning, flicker, shake, grain, vignette, glitch, dust. Always include grain,vignette.
+  Use shake/glitch only for the scare moments (usually the last 1–2 scenes). Rain/lightning for storms/outside.
+  Image paths: relative to the JSON (`../assets/images/...`).
 - `python3 -I scripts/make_video.py stories/YYYY-MM-DD-<slug>.json /tmp/YYYY-MM-DD-<slug>.mp4`
-  (the mp4 is NOT committed to the `videos` branch)
+  (takes ~5 min; the mp4 is NOT committed to the `videos` branch). Must be < 95 MB.
 - Check: grab 4–5 frames with ffmpeg and look at them (captions readable, right images). Duration 30–59 s.
+- In the committed JSON replace the /tmp audio paths with `"audio": null` (audio is not stored in git).
 
 ## 5. Push
 - Commit the story JSON and any new images on branch `videos` (git user `vogelgoty-afk`,
