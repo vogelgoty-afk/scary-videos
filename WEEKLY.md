@@ -1,11 +1,14 @@
-# Weekly long scary-story video: runbook
+# Long scary-story video (every ~1.5 weeks): runbook
 
-Every Sunday: one longer (5–8 min) horizontal scary-story video for Oliver's channel "ScaryStorys".
+Every 1.5 weeks (the task runs on Sundays and Wednesdays and skips when the last one is too recent):
+one longer (5–8 min) horizontal scary-story video for Oliver's channel "ScaryStorys".
 Same tools and style as the daily Shorts (read DAILY.md once for the details it refers to), but longer,
 16:9 and with a proper story arc. Oliver speaks German; reports go to him in German.
 
-## 0. Already done this week?
+## 0. Is it time for a long video?
 - Look at `LONG_LOG.md`. If it has a row for today's date (any status, including "in progress"): STOP, no message.
+- If the newest row with a YouTube link is less than 10 days old: STOP, no message (not due yet).
+  (Runs on Sundays and Wednesdays + this 10-day rule = one long video every 10–11 days, i.e. every 1.5 weeks.)
 - Otherwise add `| YYYY-MM-DD | (in progress) | | in progress |` to LONG_LOG.md, commit and push to `videos` at once.
 - Use LONG_LOG.md ONLY (never LOG.md: that one belongs to the daily Shorts).
 
