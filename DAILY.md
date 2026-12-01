@@ -5,6 +5,12 @@ repo (branch `videos`), and schedule it on YouTube for 23:00 Europe/Zurich via W
 
 Channel owner: Oliver (speaks German, reports go to him in German).
 
+## 0. Already done today?
+- If `LOG.md` already has a row for today's date: do NOT make a new video.
+  - If that row has a YouTube URL: stop and send no message.
+  - If it says pending/failed: retry only the upload (step 6) for that row's video file with the same rules,
+    update the row, push, and report.
+
 ## 1. Setup
 - Attach the repo with push access: `add_repo` owner `vogelgoty-afk`, repo `scary-videos`, access `push`.
 - Clone the `videos` branch: `git clone --depth 1 -b videos https://github.com/vogelgoty-afk/scary-videos /home/claude/scary-videos`
