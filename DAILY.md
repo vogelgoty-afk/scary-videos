@@ -5,11 +5,12 @@ repo (branch `videos`), and publish it on YouTube around 23:00 Europe/Zurich via
 
 Channel owner: Oliver (speaks German, reports go to him in German).
 
-## 0. Already done today?
-- If `LOG.md` already has a row for today's date: do NOT make a new video.
-  - If that row has a YouTube URL: stop and send no message.
-  - If it says pending/failed: retry only the upload (step 6) for that row's video file with the same rules,
-    update the row, push, and report.
+## 0. Already done today? (do this first, before anything else)
+- If `LOG.md` already has a row for today's date (any status, including "in progress"): STOP.
+  Do not make or upload a video and send no message. (Exception: if the row says "upload failed" and it was
+  written more than 2 hours ago, retry only the upload (step 6) of that row's video once.)
+- Otherwise claim the day right away: add the row `| YYYY-MM-DD | (in progress) | | in progress |` to LOG.md,
+  commit and push to `videos` immediately. Then continue. Replace that row at the end (step 7).
 
 ## 1. Setup
 - Attach the repo with push access: `add_repo` owner `vogelgoty-afk`, repo `scary-videos`, access `push`.
