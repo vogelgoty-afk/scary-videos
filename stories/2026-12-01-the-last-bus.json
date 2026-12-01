@@ -1,0 +1,11 @@
+{
+  "title": "The Last Bus",
+  "lang": "en",
+  "scenes": [
+    {"text": "I missed the last bus home, so I walked. The forest road was silent. Too silent.", "image": "../assets/images/forest-road-night.jpg"},
+    {"text": "Then headlights appeared behind me. A bus. Empty. The doors hissed open, and I got on.", "image": "../assets/images/bus-in-fog.jpg"},
+    {"text": "Every seat was empty. But the windows were covered in handprints. From the inside.", "image": "../assets/images/empty-bus-handprints.jpg"},
+    {"text": "The driver didn't turn around. He just watched me in the mirror and whispered: This bus stopped running ten years ago.", "image": "../assets/images/driver-mirror-eyes.jpg"},
+    {"text": "I looked at the window. The handprints were fresh. And one of them was mine.", "image": "../assets/images/empty-bus-handprints.jpg"}
+  ]
+}
