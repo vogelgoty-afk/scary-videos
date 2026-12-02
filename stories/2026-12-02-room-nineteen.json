@@ -1,0 +1,58 @@
+{
+ "title": "Room Nineteen",
+ "lang": "en",
+ "format": "short",
+ "narration": null,
+ "words": null,
+ "scenes": [
+  {
+   "text": "My new job was simple: night guard at the old sanatorium. Lock every door... and never open room nineteen.",
+   "image": "../assets/images/long-hallway-red.jpg",
+   "fx": "pov,fog,dust,flicker,grain,vignette",
+   "pov": [
+    540,
+    950
+   ]
+  },
+  {
+   "text": "At three in the morning, I heard knocking. Slow. Patient. Coming from inside room nineteen.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "pov,breath,fog,dust,grain,vignette",
+   "pov": [
+    526,
+    955
+   ]
+  },
+  {
+   "text": "The key was already in the lock. I turned it... and the door creaked open.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "door,pov,flicker,grain,vignette",
+   "door": [
+    440,
+    735,
+    612,
+    1175
+   ],
+   "door_behind": "../assets/images/stone-arch-dark.jpg",
+   "pov": [
+    526,
+    955
+   ]
+  },
+  {
+   "text": "There was no room. Just stone steps, going down, deeper than the building could ever go. And something down there whispered my name.",
+   "image": "../assets/images/stone-arch-dark.jpg",
+   "fx": "eyes,breath,fog,flicker,grain,vignette",
+   "eyes": [
+    540,
+    1150,
+    90
+   ]
+  },
+  {
+   "text": "I slammed the door and locked it. Then I heard the key turn... from the other side. Now I'm the one knocking.",
+   "image": "../assets/images/long-hallway-red.jpg",
+   "fx": "shadow,shake,glitch,flicker,grain,vignette,blackout"
+  }
+ ]
+}
