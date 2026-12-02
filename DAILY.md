@@ -142,8 +142,9 @@ are more than 60, and only ~3 show above the title).
   3. Last line: 6–8 hashtags, in this order (the first 3 are the ones that show above the title):
      `#scarystories #horrorstory #shorts` (long video: `#scarystories #horrorstory #creepy`)
      + 3–5 that fit THIS story, picked from: #creepy #scary #horror #ghoststory #paranormal #creepypasta
-     #haunted #nightmare #urbanlegend #liminalspace #pov #horrorshorts #storytime #scarytiktok-style words are
-     NOT allowed (other platforms). Only hashtags that really match the video (misleading ones break YouTube rules).
+     #haunted #nightmare #urbanlegend #liminalspace #pov #horrorshorts #storytime.
+     No hashtags of other platforms (#tiktok, #fyp …). Only hashtags that really match the video (misleading ones
+     break YouTube rules).
 - Tags field (`tags`, not visible, helps search): 15–25 keywords, total < 450 characters, e.g.
   scary stories, horror stories, scary story, horror story, creepy stories, scary stories to tell in the dark,
   ghost story, short horror story, horror shorts, creepy, paranormal, pov horror, animated horror story,
