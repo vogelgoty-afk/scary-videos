@@ -1,0 +1,271 @@
+{
+ "title": "The Keeper's Log",
+ "lang": "en",
+ "format": "long",
+ "narration": null,
+ "words": null,
+ "scenes": [
+  {
+   "text": "The ferryman wouldn't look at me when he left me on the island. He just said, \"Don't answer the door after three.\" Then he rowed away into the fog.",
+   "image": "../assets/images/long-ferryman-fog.jpg",
+   "fx": "fog,dust,grain,vignette"
+  },
+  {
+   "text": "I had taken the winter job at Gull Rock lighthouse because it was simple. Keep the light burning. Write in the log every night. Talk to no one for three months.",
+   "image": "../assets/images/long-lighthouse-storm.jpg",
+   "fx": "rain,lightning,fog,grain,vignette"
+  },
+  {
+   "text": "The lighthouse stood on the highest point of the rock. White, cracked, and alone, with one black door facing the sea.",
+   "image": "../assets/images/long-lighthouse-door.jpg",
+   "fx": "door,pov,fog,grain,vignette",
+   "door": [
+    800,
+    232,
+    1094,
+    728
+   ],
+   "door_behind": "../assets/images/hallway-closed-door.jpg",
+   "pov": [
+    947,
+    480
+   ]
+  },
+  {
+   "text": "Inside, it smelled of salt and old smoke. A narrow iron staircase climbed into the dark, one hundred and twelve steps up to the lamp.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "pov,dust,flicker,grain,vignette",
+   "pov": [
+    530,
+    950
+   ]
+  },
+  {
+   "text": "The keeper's room was at the bottom. A bed, a stove, a desk. And on the desk, the log.",
+   "image": "../assets/images/long-lantern-glow.jpg",
+   "fx": "breath,dust,grain,vignette"
+  },
+  {
+   "text": "It was a heavy leather book, swollen with damp. The last keeper had filled almost every page. Weather. Ships. The time he lit the lamp.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "breath,dust,flicker,grain,vignette"
+  },
+  {
+   "text": "But the final entry was different. Just one line, pressed so hard that the pen had torn the paper. \"He knocks at three twelve. Do not let him in.\"",
+   "image": "../assets/images/long-door-closeup.jpg",
+   "fx": "flicker,breath,fog,grain,vignette"
+  },
+  {
+   "text": "I told myself it was a joke for the new guy. Lonely men write strange things.",
+   "image": "../assets/images/long-lighthouse-lamp.jpg",
+   "fx": "fog,rain,grain,vignette"
+  },
+  {
+   "text": "The first week was quiet. Wind, rain, and the slow sweep of the beam across the black water.",
+   "image": "../assets/images/long-lighthouse-storm.jpg",
+   "fx": "rain,fog,grain,vignette"
+  },
+  {
+   "text": "Every evening I climbed the hundred and twelve steps, lit the lamp, and came back down. Every night I wrote the time in the log. Normal things.",
+   "image": "../assets/images/long-lighthouse-lamp.jpg",
+   "fx": "fog,dust,grain,vignette"
+  },
+  {
+   "text": "On the eighth night, I woke up to footsteps on the staircase.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "flicker,dust,grain,vignette"
+  },
+  {
+   "text": "Slow. Heavy. Coming down. One step at a time, the iron ringing under every one.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "breath,flicker,grain,vignette"
+  },
+  {
+   "text": "I grabbed my flashlight and stood at the bottom of the stairs. The beam climbed the spiral, step after step. Empty.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "pov,flicker,dust,grain,vignette",
+   "pov": [
+    530,
+    950
+   ]
+  },
+  {
+   "text": "But the footsteps kept coming. Closer. And closer. Until they stopped right in front of me... and I felt cold breath on my face.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "eyes,shadow,flicker,shake,grain,vignette",
+   "eyes": [
+    528,
+    930,
+    60
+   ]
+  },
+  {
+   "text": "Then nothing. High above me, the lamp kept turning, as if nothing had happened. I sat at the desk with every light burning until morning.",
+   "image": "../assets/images/long-lighthouse-lamp.jpg",
+   "fx": "fog,rain,grain,vignette"
+  },
+  {
+   "text": "When the grey light came, I opened the log to write it all down. And I froze.",
+   "image": "../assets/images/long-lantern-glow.jpg",
+   "fx": "breath,flicker,grain,vignette"
+  },
+  {
+   "text": "Someone had already written it. Night eight. Footsteps on the stairs. Cold breath. Nothing there.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "breath,glitch,dust,grain,vignette"
+  },
+  {
+   "text": "It was my handwriting. My exact handwriting. And the ink was old and brown, as if it had been there for years.",
+   "image": "../assets/images/long-lantern-glow.jpg",
+   "fx": "breath,flicker,glitch,grain,vignette"
+  },
+  {
+   "text": "I turned the page. The pages that were blank yesterday were full now. Entries for nights I hadn't lived yet. Night eleven. A light on the rocks. Night thirteen. He knocks.",
+   "image": "../assets/images/long-door-closeup.jpg",
+   "fx": "flicker,breath,fog,grain,vignette"
+  },
+  {
+   "text": "I didn't sleep on the eleventh night. I sat by the window and watched the shore.",
+   "image": "../assets/images/long-dark-sea.jpg",
+   "fx": "rain,fog,grain,vignette"
+  },
+  {
+   "text": "Just after two, I saw it. A small yellow light down on the rocks, swinging slowly, the way a lantern swings in someone's hand.",
+   "image": "../assets/images/long-rocks-night.jpg",
+   "fx": "figure,rain,fog,grain,vignette",
+   "figure": [
+    352,
+    586,
+    260
+   ]
+  },
+  {
+   "text": "Someone was standing there, at the edge of the water, where no boat could ever land. Facing the lighthouse. Facing me.",
+   "image": "../assets/images/long-rocks-night.jpg",
+   "fx": "figure,eyes,fog,flicker,grain,vignette",
+   "figure": [
+    352,
+    586,
+    260
+   ],
+   "eyes": [
+    352,
+    342,
+    12
+   ]
+  },
+  {
+   "text": "The beam swept over the rocks, and for one second I saw him clearly. A tall man in an old oilskin coat, soaked to the bone.",
+   "image": "../assets/images/long-ferry-lantern.jpg",
+   "fx": "lightning,rain,fog,grain,vignette"
+  },
+  {
+   "text": "Then the beam moved on... and the light on the rocks went out.",
+   "image": "../assets/images/long-rocks-night.jpg",
+   "fx": "rain,fog,grain,vignette,blackout"
+  },
+  {
+   "text": "I called the mainland on the radio. I begged them to send the ferry. A voice crackled back. \"Storm's coming. Two days. Lock your door.\"",
+   "image": "../assets/images/long-lighthouse-storm.jpg",
+   "fx": "glitch,rain,fog,grain,vignette"
+  },
+  {
+   "text": "I tried again an hour later. Only static. And underneath the static, very faintly... someone breathing.",
+   "image": "../assets/images/long-dark-sea.jpg",
+   "fx": "glitch,breath,fog,grain,vignette"
+  },
+  {
+   "text": "On the thirteenth night, the storm hit. Waves exploded against the rock, and the whole tower shook.",
+   "image": "../assets/images/long-lighthouse-storm.jpg",
+   "fx": "rain,lightning,shake,fog,grain,vignette"
+  },
+  {
+   "text": "I bolted the door. I pushed the desk against it. Then I sat on the floor with the log in my lap and watched the clock.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "flicker,breath,dust,grain,vignette"
+  },
+  {
+   "text": "Three ten... Three eleven... Three twelve.",
+   "image": "../assets/images/long-lantern-glow.jpg",
+   "fx": "breath,flicker,grain,vignette"
+  },
+  {
+   "text": "Knock. Knock. Knock.",
+   "image": "../assets/images/long-door-closeup.jpg",
+   "fx": "shake,flicker,grain,vignette"
+  },
+  {
+   "text": "Slow. Patient. Not like someone desperate to get out of the storm. Like someone who knew I would open it eventually.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "pov,flicker,grain,vignette",
+   "pov": [
+    530,
+    950
+   ]
+  },
+  {
+   "text": "\"Please,\" said a voice through the door. \"Please, let me in. It's so cold out here.\"",
+   "image": "../assets/images/long-door-closeup.jpg",
+   "fx": "eyes,flicker,fog,grain,vignette",
+   "eyes": [
+    960,
+    560,
+    70
+   ]
+  },
+  {
+   "text": "I knew that voice. I had heard it every single day of my life. It was mine.",
+   "image": "../assets/images/long-hallway-red.jpg",
+   "fx": "glitch,shake,flicker,grain,vignette"
+  },
+  {
+   "text": "I didn't move. I didn't breathe. The knocking went on and on. Three knocks, a pause, three knocks. Like a heartbeat.",
+   "image": "../assets/images/long-hallway-red.jpg",
+   "fx": "breath,flicker,grain,vignette"
+  },
+  {
+   "text": "After a long time, the knocking stopped. And the room went very, very cold.",
+   "image": "../assets/images/long-hallway-red.jpg",
+   "fx": "fog,grain,vignette,blackout"
+  },
+  {
+   "text": "Rain hit my face. Wind tore at my coat. I looked down, and there was a lantern in my hand.",
+   "image": "../assets/images/long-rocks-night.jpg",
+   "fx": "rain,lightning,shake,fog,grain,vignette"
+  },
+  {
+   "text": "I was standing on the rocks. Soaked to the bone. Looking up at the lighthouse.",
+   "image": "../assets/images/long-lighthouse-storm.jpg",
+   "fx": "pov,rain,lightning,fog,grain,vignette",
+   "pov": [
+    1270,
+    260
+   ]
+  },
+  {
+   "text": "In the keeper's window, a flashlight was shining. Someone was sitting there with the log in his lap... watching the clock.",
+   "image": "../assets/images/long-lighthouse-lamp.jpg",
+   "fx": "fog,rain,breath,grain,vignette"
+  },
+  {
+   "text": "That was a long time ago. Every winter, a new keeper comes to Gull Rock. And every winter, at three twelve, I knock.",
+   "image": "../assets/images/long-lighthouse-door.jpg",
+   "fx": "figure,fog,rain,grain,vignette",
+   "figure": [
+    947,
+    790,
+    470
+   ]
+  },
+  {
+   "text": "Nobody has ever opened the door. So if you ever take that job... please. Let me in.",
+   "image": "../assets/images/long-door-closeup.jpg",
+   "fx": "eyes,shadow,shake,flicker,grain,vignette,blackout",
+   "eyes": [
+    960,
+    560,
+    70
+   ]
+  }
+ ]
+}
