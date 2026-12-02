@@ -107,10 +107,7 @@ Channel owner: Oliver (speaks German, reports go to him in German).
 - Zapier app `YouTubeV4CLIAPI`, action `upload_video` (tool_name `youtube_upload_video`),
   run with `execute_zapier_write_action`. Params:
   - `video`: the raw link above
-  - `title`: "<Title> | Scary Story #shorts"
-  - `description`: one-line teaser + "A new short scary story every day. Subscribe if you dare." + hashtags
-    `#scarystories #horror #shorts #creepy #horrorstory`
-  - `tags`: scary stories, horror, shorts, creepy, horror story, scary story
+  - `title`, `description`, `tags`: see the SEO section at the end of this file
   - `privacy_status` "public", `category_id` "24", `made_for_kids` "false",
     `default_language` "en", `default_audio_language` "en"
   - (no `publish_at`: Zapier only allows it for YouTube Partner accounts. The task therefore runs in the
@@ -132,3 +129,23 @@ Channel owner: Oliver (speaks German, reports go to him in German).
 ## Notes
 - Cleanup is automatic: `upload` is replaced every day, older videos live on YouTube only.
 - Never delete stories, images or anything on `videos`/`main` without asking Oliver.
+
+## SEO: title, description, hashtags, tags (used by step 6 / WEEKLY step 6)
+Goal: be found in search and in the Shorts feed. Better hashtags, not more (YouTube ignores ALL hashtags when there
+are more than 60, and only ~3 show above the title).
+- Title (max ~60 chars before " #shorts"): a curiosity hook + a search word, e.g.
+  "I Got On The Last Bus… It Stopped Running 10 Years Ago" / "Never Open The Door After 3AM". Then " #shorts"
+  (long videos: " | Scary Story" instead). No ALL CAPS titles, no clickbait the story doesn't deliver.
+- Description:
+  1. First line = the hook sentence again with 1–2 search words (scary story, horror story, creepy, ghost …).
+  2. Second line: "A new scary story every night at 11 PM (CET). Subscribe if you dare 👻"
+  3. Last line: 6–8 hashtags, in this order (the first 3 are the ones that show above the title):
+     `#scarystories #horrorstory #shorts` (long video: `#scarystories #horrorstory #creepy`)
+     + 3–5 that fit THIS story, picked from: #creepy #scary #horror #ghoststory #paranormal #creepypasta
+     #haunted #nightmare #urbanlegend #liminalspace #pov #horrorshorts #storytime #scarytiktok-style words are
+     NOT allowed (other platforms). Only hashtags that really match the video (misleading ones break YouTube rules).
+- Tags field (`tags`, not visible, helps search): 15–25 keywords, total < 450 characters, e.g.
+  scary stories, horror stories, scary story, horror story, creepy stories, scary stories to tell in the dark,
+  ghost story, short horror story, horror shorts, creepy, paranormal, pov horror, animated horror story,
+  + 4–6 story-specific ones (e.g. "last bus", "haunted bus", "night bus horror").
+- Never use real people, brands or other channels' names in title/hashtags/tags.

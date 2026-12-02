@@ -57,9 +57,8 @@ Same as DAILY.md step 1 (add_repo push access, clone branch `videos`, pip instal
 ## 6. Push + upload
 - Commit the story JSON (+ new images) on `videos`, push.
 - Video + thumbnail to the `upload` branch exactly like DAILY.md step 5 (fresh one-commit branch, force-push).
-- Zapier YouTube `upload_video` (tool_name `youtube_upload_video`): `video` = raw link, `title` = "<Title> | Scary Story",
-  `description` = 2–3 sentence teaser + "New scary Shorts every day, a long story every Sunday. Subscribe if you dare."
-  + hashtags `#scarystories #horror #horrorstory #creepy #scary`, `tags` like DAILY.md plus "long scary story",
+- Zapier YouTube `upload_video` (tool_name `youtube_upload_video`): `video` = raw link, `title`, `description` (2–3 sentence teaser
+  first) and `tags` following the SEO section in DAILY.md (long-video variant, add tag "long scary story"),
   `privacy_status` "public", `category_id` "24", `made_for_kids` "false", languages "en".
 - Then the thumbnail with `upload_video_thumbnail` (DAILY.md step 6).
 - Never upload twice; same retry rules as DAILY.md.
