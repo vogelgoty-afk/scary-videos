@@ -1,0 +1,58 @@
+{
+ "title": "Footprints In The Snow",
+ "lang": "en",
+ "format": "short",
+ "narration": null,
+ "words": null,
+ "scenes": [
+  {
+   "text": "It snowed all night at my cabin. In the morning, bare footprints led out of the forest... straight to my door.",
+   "image": "../assets/images/snow-cabin-footprints.jpg",
+   "fx": "pov,fog,dust,grain,vignette",
+   "pov": [
+    680,
+    900
+   ]
+  },
+  {
+   "text": "They never led away again. Whoever walked here was still inside. And I live alone.",
+   "image": "../assets/images/snow-cabin-footprints.jpg",
+   "fx": "breath,fog,flicker,grain,vignette"
+  },
+  {
+   "text": "I followed the wet footprints down the hallway. They stopped at my bedroom door. Behind it, something was breathing.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "pov,breath,dust,flicker,grain,vignette",
+   "pov": [
+    526,
+    955
+   ]
+  },
+  {
+   "text": "Slow... and cold. I opened the door, and saw myself, frozen in my bed, eyes wide open.",
+   "image": "../assets/images/hallway-closed-door.jpg",
+   "fx": "door,eyes,pov,flicker,grain,vignette",
+   "door": [
+    440,
+    735,
+    612,
+    1175
+   ],
+   "door_behind": "../assets/images/long-hallway-red.jpg",
+   "eyes": [
+    526,
+    900,
+    50
+   ],
+   "pov": [
+    526,
+    955
+   ]
+  },
+  {
+   "text": "Then I looked down. My feet were bare... and blue.",
+   "image": "../assets/images/snow-cabin-footprints.jpg",
+   "fx": "shadow,glitch,shake,flicker,grain,vignette,blackout"
+  }
+ ]
+}
